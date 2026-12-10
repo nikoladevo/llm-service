@@ -1,0 +1,62 @@
+def shorten(text: str, max_len: int, suffix: str = "...") -> str:
+    """Обрезает текст до max_len"""
+    if len(text) <= max_len:
+        return text
+    return text[: max_len - len(suffix)] + suffix
+
+
+def add_message(text: str, history: list[str] | None = None) -> list[str]:
+    """Добавляет сообщение в историю"""
+    if not history:
+        history = [text]
+    else:
+        history = [*history, text]
+    return history
+
+
+def join_parts(*parts: str, sep: str = "") -> str:
+    """Склеивает несколько частей промпта в одну строку"""
+    if not parts:
+        return ""
+    prepared_parts: list[str] = []
+    for item in parts:
+        item_str = item.strip()
+        if not item_str:
+            continue
+        prepared_parts.append(item_str)
+    return sep.join(prepared_parts)
+
+
+def parse_response(response: dict) -> tuple[str, int]:
+    """Возвращает текст из ответа модели и кол-во токенов"""
+    choices = response.get("choices", [])
+    if not choices:
+        text = ""
+    else:
+        text = choices[0].get("message", {}).get("content", {})
+    total = response.get("usage", {}).get("total_tokens", 0)
+    return text, total
+
+
+assert shorten("hello world", 8) == "hello..."
+assert shorten("hello world", 50) == "hello world"
+assert shorten("hello world", 11) == "hello world"
+assert shorten("hi", 8) == "hi"
+assert shorten("", 8) == ""
+assert shorten("", 0) == ""
+
+assert add_message("msg", []) == ["msg"]
+assert add_message("msg") == ["msg"]
+
+assert join_parts(" text1  ", "", "text2") == "text1text2"
+assert join_parts(" text1  ", "", "text2", sep=" ") == "text1 text2"
+assert join_parts(sep=" ") == ""
+assert join_parts("", sep=" ") == ""
+
+assert parse_response({}) == ("", 0)
+
+sample = {
+    "choices": [{"message": {"content": "Токен это единица текста."}}],
+    "usage": {"total_tokens": 59},
+}
+assert parse_response(sample) == ("Токен это единица текста.", 59)
