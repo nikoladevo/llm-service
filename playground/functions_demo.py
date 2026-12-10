@@ -76,3 +76,23 @@ if __name__ == "__main__":
 
     print(parse_response({}))
     print(parse_response(sample))
+
+    def bad_add_message(text: str, history: list[str] = []) -> list[str]:
+        history.append(text)
+        return history
+
+    print(bad_add_message("msg1"))
+    print(bad_add_message("msg1"))
+
+    # Функция bad_add_message вернула некорректный результат, history накапливается при каждом вызове без
+    # аргумента history
+    # Это происходит потому что список создается один раз при определеении функции и становится общим
+    # для всех последующих вызовов. Тоже самое будет происходить если указать значением по умолчанию любой
+    # изменяемый тип данных (список, словарь, множество)
+    # Чтобы исправить достаточно задать значение None и создать объект внутри функции
+    def good_add_message(text: str, history: list[str] | None = None) -> list[str]:
+        if history is None:
+            history = [text]
+        else:
+            history = [*history, text]
+        return history
