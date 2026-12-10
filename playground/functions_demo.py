@@ -38,25 +38,41 @@ def parse_response(response: dict) -> tuple[str, int]:
     return text, total
 
 
-assert shorten("hello world", 8) == "hello..."
-assert shorten("hello world", 50) == "hello world"
-assert shorten("hello world", 11) == "hello world"
-assert shorten("hi", 8) == "hi"
-assert shorten("", 8) == ""
-assert shorten("", 0) == ""
+if __name__ == "__main__":
+    assert shorten("hello world", 8) == "hello..."
+    assert shorten("hello world", 50) == "hello world"
+    assert shorten("hello world", 11) == "hello world"
+    assert shorten("hi", 8) == "hi"
+    assert shorten("", 8) == ""
+    assert shorten("", 0) == ""
 
-assert add_message("msg", []) == ["msg"]
-assert add_message("msg") == ["msg"]
+    assert add_message("msg", []) == ["msg"]
+    assert add_message("msg") == ["msg"]
 
-assert join_parts(" text1  ", "", "text2") == "text1text2"
-assert join_parts(" text1  ", "", "text2", sep=" ") == "text1 text2"
-assert join_parts(sep=" ") == ""
-assert join_parts("", sep=" ") == ""
+    assert join_parts(" text1  ", "", "text2") == "text1text2"
+    assert join_parts(" text1  ", "", "text2", sep=" ") == "text1 text2"
+    assert join_parts(sep=" ") == ""
+    assert join_parts("", sep=" ") == ""
 
-assert parse_response({}) == ("", 0)
+    assert parse_response({}) == ("", 0)
 
-sample = {
-    "choices": [{"message": {"content": "Токен это единица текста."}}],
-    "usage": {"total_tokens": 59},
-}
-assert parse_response(sample) == ("Токен это единица текста.", 59)
+    sample = {
+        "choices": [{"message": {"content": "Токен это единица текста."}}],
+        "usage": {"total_tokens": 59},
+    }
+    assert parse_response(sample) == ("Токен это единица текста.", 59)
+
+    print(shorten("hello world", 8))
+    print(repr(shorten("", 0)))
+    print()
+
+    print(add_message("msg", []))
+    print(add_message("msg"))
+    print()
+
+    print(join_parts(" text1  ", "", "text2", sep=" "))
+    print(repr(join_parts("")))
+    print()
+
+    print(parse_response({}))
+    print(parse_response(sample))
