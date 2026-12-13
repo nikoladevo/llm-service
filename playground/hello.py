@@ -672,12 +672,22 @@ print(dedupe2(words))
 
 
 def top_words(text: str, n: int) -> list[tuple[str, int]]:
+    result = []
+    if not text:
+        return result
     words = text.lower().split()
     count_words = {}
     for word in words:
         count_words.setdefault(word, 0)
         count_words[word] += 1
-    print(count_words)
+    counts = set()
+    for key, value in count_words.items():
+        result.append((key, value))
+        counts.add(value)
+    if len(counts) == 1:
+        return sorted(result, key=lambda item: item[0], reverse=True)[:n]
+    else:
+        return sorted(result, key=lambda item: item[0], reverse=True)[:n]
 
 
-top_words("to be or not to be", 2)
+print(top_words("to be or not to be", 2))
