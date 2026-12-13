@@ -1,7 +1,9 @@
+import io
 import os
 import sys
 
 from dotenv import load_dotenv
+from pathlib import Path
 from collections import defaultdict
 
 load_dotenv()
@@ -728,3 +730,121 @@ data = [
     {"source": "a", "text": "3"},
 ]
 print(group_by_source(data))
+
+with open("notes.txt", "w+", encoding="utf-8") as file:
+    file.write("первая строка\n")
+    file.write("вторая строка\n")
+
+with open("notes.txt", encoding="utf-8") as file:
+    text = file.read()
+
+with open("notes.txt", encoding="utf-8") as file:
+    for line in file:
+        print(line.strip())
+
+print(repr(text))
+
+fake_file = io.StringIO("first line\nsecond line\n")
+print([line.strip() for line in fake_file])
+
+p = Path("data") / "docs" / "faq.txt"
+print(p)
+print(p.name, p.stem, p.suffix, p.parent)
+print(p.with_suffix(".md"))
+
+
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as tmp:
+    folder = Path(__file__).parent.parent / "docs"
+    folder.mkdir(parents=True, exist_ok=True)
+
+    (folder / "a.txt").write_text("alpha\n", encoding="utf-8")
+    (folder / "b.txt").write_text("beta\n", encoding="utf-8")
+    (folder / "skip.md").write_text("md\n", encoding="utf-8")
+
+    print((folder / "a.txt").read_text(encoding="utf-8").strip())
+    print((folder / "a.txt").exists(), (folder / "zzz.txt").exists())
+    for path in sorted(folder.glob("*.txt")):
+        print(path.name)
+
+print("Current running path", Path.cwd())
+print(f"{__file__} path", Path(__file__).parent)
+
+folder = Path(__file__).parent / "out"
+folder.mkdir(parents=True, exist_ok=True)
+(folder / "lala.txt").write_text("asdasdasdasasda\n", encoding="utf-8")
+content = (folder / "lala.txt").read_text(encoding="utf-8").strip()
+print(content)
+
+files = Path("playground").glob("*.py")
+print(sorted(files))
+
+try:
+    with open("missing.txt", encoding="utf-8") as f:
+        text = f.read()
+except FileNotFoundError:
+    text = ""
+    print("File not found")
+
+
+def parse_count(raw):
+    try:
+        count = int(raw)
+    except ValueError:
+        print("не число", repr(raw))
+        return None
+    else:
+        print("всё ок")
+        return count
+    finally:
+        print("проверка закончена")
+
+
+print(parse_count("1"))
+
+
+class ConfigError(Exception):
+    """Конфигурация сервиса некорректна"""
+
+
+def load_setting(config, key):
+    try:
+        return config[key]
+    except KeyError:
+        raise ConfigError(f"нет настройки {key!r}") from None
+
+
+try:
+    load_setting({"model": "demo"}, "api_key")
+except ConfigError as error:
+    print(type(error).__name__, error)
+
+import json
+
+raw = '{"model": "demo", "stop": ["\\n"], "stream": false, "seed": null}'
+
+data = json.loads(raw)
+print(data["stream"] is False, data["seed"] is None)
+
+text = json.dumps({"answer": "Привет", "tokens": 34})
+print(text)
+print(json.dumps(json.loads(text), ensure_ascii=False, indent=2))
+
+tasks = [{"id": 1, "title": "прочитать урок", "done": False}]
+
+path = Path("tasks.json")
+with path.open("w", encoding="utf-8") as f:
+    json.dump(tasks, f, ensure_ascii=False, indent=2)
+
+with path.open(encoding="utf-8") as f:
+    loaded = json.load(f)
+
+print(loaded == tasks)
+
+import csv
+
+source = io.StringIO('doc,score\nfaq,0.9\n"terms, v2",0.5\n')
+
+for row in csv.DictReader(source):
+    print(row)
