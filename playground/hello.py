@@ -678,16 +678,53 @@ def top_words(text: str, n: int) -> list[tuple[str, int]]:
     words = text.lower().split()
     count_words = {}
     for word in words:
-        count_words.setdefault(word, 0)
-        count_words[word] += 1
-    counts = set()
-    for key, value in count_words.items():
-        result.append((key, value))
-        counts.add(value)
-    if len(counts) == 1:
-        return sorted(result, key=lambda item: item[0], reverse=True)[:n]
-    else:
-        return sorted(result, key=lambda item: item[0], reverse=True)[:n]
+        count_words[word] = count_words.get(word, 0) + 1
+    result = list(count_words.items())
+    return sorted(result, key=lambda item: (-item[1], item[0]))[:n]
 
 
-print(top_words("to be or not to be", 2))
+assert top_words("to be or not to be", 2) == [("be", 2), ("to", 2)]
+assert top_words("", 2) == []
+
+text = "a b c d e"
+
+words = text.split()
+size = 3
+print(words)
+
+
+print(chunks)
+
+
+def chunk_words(text: str, size: int) -> list[str]:
+    result = []
+    if size < 1:
+        raise ValueError("Size should be greater than 1")
+    if not text:
+        return result
+    words = text.split()
+    for start in range(0, len(words), size):
+        words_item = " ".join(words[start : start + size])
+        result.append(words_item)
+    return result
+
+
+print(chunk_words("a b c d e", 2))
+
+
+def group_by_source(chunks: list[dict[list, str]]) -> dict[str, list[str]]:
+    result = {}
+    if not chunks:
+        return result
+    for item in chunks:
+        result.setdefault(item["source"], []).append(item["text"])
+    return result
+
+
+# {"a": ["1", "3"], "b": ["2"]}.
+data = [
+    {"source": "a", "text": "1"},
+    {"source": "b", "text": "2"},
+    {"source": "a", "text": "3"},
+]
+print(group_by_source(data))
