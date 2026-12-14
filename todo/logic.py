@@ -75,5 +75,6 @@ def filter_tasks(tasks: list[dict], status: str = "all") -> list[dict]:
 
 def format_task(task: dict) -> str:
     """Строка для печати вида "[x] 1 (high)   Заголовок"."""
-    is_done_symbol = "x" if task["done"] else " "
-    return f"[{is_done_symbol}] {task['id']} ({task['priority']}){'':<6}{task['title']}"
+    checkbox = "[x]" if task["done"] else "[ ]"
+    priority_str = f"({task['priority']})"
+    return f"{checkbox} {task['id']:<2} {priority_str:<8} {task['title']}"
