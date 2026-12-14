@@ -32,25 +32,23 @@ def main(argv: list[str] | None = None) -> int:
             task = logic.add_task(tasks, args.title, args.priority)
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Добавлена задача {task['id']}: {task['title']}")
-        if args.command == "list":
+        elif args.command == "list":
             if not tasks:
                 print("Задач нет")
             else:
                 filtered_tasks = logic.filter_tasks(tasks, status=args.status)
                 for task in filtered_tasks:
                     print(logic.format_task(task))
-        if args.command == "done":
+        elif args.command == "done":
             updated_task = logic.mark_done(tasks, task_id=args.task_id)
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Задача {updated_task['id']} выполнена")
-        if args.command == "delete":
+        elif args.command == "delete":
             deleted_task = logic.delete_task(tasks, task_id=args.task_id)
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Задача {deleted_task['id']} удалена")
     except storage.StorageError as error:
-        print(
-            f"Ошибка: {error}, попробуйте удалить файл {DATA_FILE} и запустить заново"
-        )
+        print(f"Ошибка: {error}, проверьте файл {DATA_FILE}")
         return 1
     except logic.TaskNotFoundError:
         print(f"нет задачи {args.task_id}")

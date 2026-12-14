@@ -66,7 +66,7 @@ def filter_tasks(tasks: list[dict], status: str = "all") -> list[dict]:
     Порядок: сначала приоритет high, потом normal, потом low; внутри
     приоритета по возрастанию id. Исходный список не менять.
     """
-    if not status in TASK_STATUSES:
+    if status not in TASK_STATUSES:
         raise ValueError(f"Некорректный статус в фильтре: {status!r}")
     ordered_tasks = sorted(
         tasks, key=lambda item: (PRIORITY_ORDER[item["priority"]], item["id"])
