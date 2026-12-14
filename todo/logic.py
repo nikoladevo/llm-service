@@ -24,7 +24,7 @@ def add_task(tasks: list[dict], title: str, priority: str = "normal") -> dict:
     """
     title = title.strip()
     if not title:
-        raise ValueError(f"Некорректный title: {title!r}")
+        raise ValueError("Задача не может иметь пустой заголовок")
     if priority not in PRIORITIES:
         raise ValueError(f"Приоритет может иметь следующие значения: {PRIORITIES!r}")
 
