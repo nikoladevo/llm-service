@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 
@@ -55,3 +56,20 @@ try:
     load_tasks(damaged_tasks_path)
 except ValueError as error:
     print(f"Error: {error!r}")
+
+scores_path = folder / "scores.csv"
+
+csv_data = []
+with open(scores_path, encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        doc = row["doc"].strip()
+        score = row["score"].strip()
+        if not doc or not score:
+            continue
+        try:
+            score = float(score)
+        except ValueError:
+            continue
+
+        csv_data.append({"doc": doc, "score": score})
+print(f"CSV data: {csv_data}")
