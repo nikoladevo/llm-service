@@ -47,13 +47,7 @@ def main(argv: list[str] | None = None) -> int:
             deleted_task = logic.delete_task(tasks, task_id=args.task_id)
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Задача {deleted_task['id']} удалена")
-    except storage.StorageError as error:
-        print(error)
-        return 1
-    except logic.TaskNotFoundError as error:
-        print(error)
-        return 1
-    except ValueError as error:
+    except (storage.StorageError, logic.TaskNotFoundError, ValueError) as error:
         print(error)
         return 1
 
