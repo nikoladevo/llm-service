@@ -1,5 +1,6 @@
 """Чтение и запись списка задач в JSON-файл."""
 
+import json
 from pathlib import Path
 
 
@@ -13,9 +14,16 @@ def load_tasks(path: Path) -> list[dict]:
     Нет файла или файл пустой: пустой список. Битый JSON или не список:
     StorageError, в сообщении которого есть имя файла.
     """
-    raise NotImplementedError
+    try:
+        with open(path, encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []
+    except json.JSONDecodeError:
+        raise StorageError(f"Файл {path.name} повреждён!") from None
 
 
 def save_tasks(path: Path, tasks: list[dict]) -> None:
     """Записать задачи в файл (UTF-8, кириллица читаемая, отступ 2)."""
-    raise NotImplementedError
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, ensure_ascii=False, indent=2)
