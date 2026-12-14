@@ -33,7 +33,8 @@ def main(argv: list[str] | None = None) -> int:
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Добавлена задача {task['id']}: {task['title']}")
         if args.command == "list":
-            for task in tasks:
+            filtered_tasks = logic.filter_tasks(tasks, status=args.status)
+            for task in filtered_tasks:
                 print(logic.format_task(task))
         if args.command == "done":
             task = logic.find_task(tasks, task_id=args.task_id)

@@ -1,6 +1,7 @@
 """Чистая логика трекера: никаких print, input и работы с файлами."""
 
 PRIORITIES = ("low", "normal", "high")
+PRIORITY_ORDER = {"high": 0, "normal": 1, "low": 2}
 TASK_STATUSES = ("all", "open", "done")
 
 
@@ -63,10 +64,13 @@ def filter_tasks(tasks: list[dict], status: str = "all") -> list[dict]:
     """
     if not status in TASK_STATUSES:
         raise ValueError(f"Некорректный статус в фильтре: {status!r}")
+    ordered_tasks = sorted(
+        tasks, key=lambda item: (PRIORITY_ORDER[item["priority"]], item["id"])
+    )
     if status == "all":
-        return tasks
+        return ordered_tasks
     is_done = status == "done"
-    return [task for task in tasks if task["done"] == is_done]
+    return [task for task in ordered_tasks if task["done"] == is_done]
 
 
 def format_task(task: dict) -> str:
