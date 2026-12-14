@@ -48,13 +48,13 @@ def main(argv: list[str] | None = None) -> int:
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Задача {deleted_task['id']} удалена")
     except storage.StorageError as error:
-        print(f"Ошибка: {error}, проверьте файл {DATA_FILE}")
+        print(error)
         return 1
-    except logic.TaskNotFoundError:
-        print(f"нет задачи {args.task_id}")
+    except logic.TaskNotFoundError as error:
+        print(error)
         return 1
     except ValueError as error:
-        print(f"Ошибка: {error}")
+        print(error)
         return 1
 
     return 0

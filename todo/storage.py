@@ -21,13 +21,15 @@ def load_tasks(path: Path) -> list[dict]:
         return []
     if not data_raw:
         return []
+
+    error_message = f"Файл {path.name} повреждён"
     try:
         tasks = json.loads(data_raw)
     except json.JSONDecodeError:
-        raise StorageError(f"Файл {path.name} повреждён!") from None
+        raise StorageError(error_message) from None
 
     if not isinstance(tasks, list):
-        raise StorageError(f"Файл {path.name} повреждён!")
+        raise StorageError(error_message)
     return tasks
 
 

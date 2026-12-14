@@ -43,7 +43,7 @@ def find_task(tasks: list[dict], task_id: int) -> dict:
     for task in tasks:
         if task["id"] == task_id:
             return task
-    raise TaskNotFoundError(f"Задача с ID={task_id} не найдена")
+    raise TaskNotFoundError(f"нет задачи {task_id}")
 
 
 def mark_done(tasks: list[dict], task_id: int) -> dict:
