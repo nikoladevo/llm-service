@@ -9,7 +9,9 @@ class TaskNotFoundError(Exception):
 
 def next_id(tasks: list[dict]) -> int:
     """Следующий номер: максимальный id + 1, для пустого списка 1."""
-    raise NotImplementedError
+    if not tasks:
+        return 1
+    return max([task.get("id", 0) for task in tasks]) + 1
 
 
 def add_task(tasks: list[dict], title: str, priority: str = "normal") -> dict:
@@ -18,12 +20,24 @@ def add_task(tasks: list[dict], title: str, priority: str = "normal") -> dict:
     Пустой заголовок (после очистки пробелов) или неизвестный priority это
     ValueError с понятным сообщением.
     """
-    raise NotImplementedError
+    title = title.strip()
+    if not title:
+        raise ValueError(f"Некорректный title: {title!r}")
+    if not priority in PRIORITIES:
+        raise ValueError(f"Приоритет может иметь следующие значения: {PRIORITIES!r}")
+
+    id = next_id(tasks)
+    new_task = {"id": id, "title": title, "priority": priority, "done": False}
+    tasks.append(new_task)
+    return new_task
 
 
 def find_task(tasks: list[dict], task_id: int) -> dict:
     """Вернуть задачу по номеру или бросить TaskNotFoundError."""
-    raise NotImplementedError
+    for task in tasks:
+        if task["id"] == task_id:
+            return task
+    raise TaskNotFoundError(f"Задача с ID={task_id} не найдена")
 
 
 def mark_done(tasks: list[dict], task_id: int) -> dict:
