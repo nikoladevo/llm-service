@@ -848,3 +848,88 @@ source = io.StringIO('doc,score\nfaq,0.9\n"terms, v2",0.5\n')
 
 for row in csv.DictReader(source):
     print(row)
+
+
+def read_clean_lines(path: Path) -> list[str]:
+    result = []
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            prepared_line = line.strip()
+            if not prepared_line or prepared_line.startswith("#"):
+                continue
+            result.append(prepared_line)
+    return result
+
+
+with open("test.txt", "w", encoding="utf-8") as file:
+    source_file = io.StringIO("# this comment\nThis text for read!\n")
+    file.write(source_file.getvalue())
+
+path = Path(__file__).parent.parent / "test.txt"
+print(read_clean_lines(path))
+
+data = {"data": "data", "content": "text"}
+
+from typing import Any
+
+
+def save_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False, indent=2)
+
+
+save_json(Path(__file__).parent.parent / "test.json", data)
+
+with open("tasks.json", "w", encoding="utf-8") as file:
+    tasks = [
+        {"id": 1, "title": "Task1", "done": False},
+        {"id": 2, "title": "Task2", "done": True},
+        {"id": 3, "title": "Task3", "done": True},
+    ]
+    json.dump(tasks, file, ensure_ascii=False, indent=2)
+
+
+def load_json_list(path: Path) -> list:
+    result = []
+    try:
+        with open(path, encoding="utf-8") as file:
+            json_data = file.read()
+    except FileNotFoundError:
+        return result
+
+    try:
+        data = json.loads(json_data)
+    except json.JSONDecodeError:
+        raise ValueError(f"Invalid json data {path.name}") from None
+
+    if not isinstance(data, list):
+        raise TypeError(f"Expect list type in JSON data {path.name}")
+    return data
+
+
+print(load_json_list(Path(__file__).parent.parent / "tasks.json"))
+
+from typing import TextIO
+
+stream = io.StringIO(
+    'doc,score\nfaq,0.1\nfaq,0.2\nfaq,0.5\nfaq, \n\nfaq,sdasdasd\n"terms, v2",0.5\n'
+)
+
+
+def read_scores(stream: TextIO) -> dict[str, float]:
+    result = {}
+    for row in csv.DictReader(stream):
+        score = row["score"].strip()
+        if not score:
+            continue
+        result.setdefault(row["doc"], 0)
+        try:
+            score = float(row["score"])
+        except ValueError:
+            continue
+        result[row["doc"]] += score
+    return result
+
+
+print(read_scores(stream))
