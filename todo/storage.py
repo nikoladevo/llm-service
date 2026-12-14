@@ -16,11 +16,16 @@ def load_tasks(path: Path) -> list[dict]:
     """
     try:
         with open(path, encoding="utf-8") as file:
-            return json.load(file)
+            data_raw = file.read().strip()
     except FileNotFoundError:
         return []
+    if not data_raw:
+        return []
+    try:
+        tasks = json.loads(data_raw)
     except json.JSONDecodeError:
         raise StorageError(f"Файл {path.name} повреждён!") from None
+    return tasks
 
 
 def save_tasks(path: Path, tasks: list[dict]) -> None:

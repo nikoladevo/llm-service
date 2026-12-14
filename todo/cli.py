@@ -1,6 +1,6 @@
 import argparse
-
 from pathlib import Path
+
 from todo import logic, storage
 
 DATA_FILE = Path(__file__).parent / "tasks.json"
@@ -33,9 +33,12 @@ def main(argv: list[str] | None = None) -> int:
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Добавлена задача {task['id']}: {task['title']}")
         if args.command == "list":
-            filtered_tasks = logic.filter_tasks(tasks, status=args.status)
-            for task in filtered_tasks:
-                print(logic.format_task(task))
+            if not tasks:
+                print("Задач нет")
+            else:
+                filtered_tasks = logic.filter_tasks(tasks, status=args.status)
+                for task in filtered_tasks:
+                    print(logic.format_task(task))
         if args.command == "done":
             task = logic.find_task(tasks, task_id=args.task_id)
             updated_task = logic.mark_done(tasks, task_id=task["id"])
@@ -47,10 +50,14 @@ def main(argv: list[str] | None = None) -> int:
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Задача {deleted_task['id']} удалена")
     except storage.StorageError as error:
-        print(f"Ошибка: {error}")
+        print(
+            f"Ошибка: {error}, попробуйте удалить файл {DATA_FILE} и запустить заново"
+        )
         return 1
     except logic.TaskNotFoundError:
         print(f"нет задачи {args.task_id}")
         return 1
-    # здесь же понятные сообщения для TaskNotFoundError и ValueError
+    except ValueError as error:
+        print(f"Ошибка: {error}")
+
     return 0
