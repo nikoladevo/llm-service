@@ -1,6 +1,7 @@
 """Чистая логика трекера: никаких print, input и работы с файлами."""
 
 PRIORITIES = ("low", "normal", "high")
+TASK_STATUSES = ("all", "open", "done")
 
 
 class TaskNotFoundError(Exception):
@@ -56,9 +57,15 @@ def filter_tasks(tasks: list[dict], status: str = "all") -> list[dict]:
     Порядок: сначала приоритет high, потом normal, потом low; внутри
     приоритета по возрастанию id. Исходный список не менять.
     """
-    raise NotImplementedError
+    if not status in TASK_STATUSES:
+        raise ValueError(f"Некорректный статус в фильтре: {status!r}")
+    if status == "all":
+        return tasks
+    is_done = status == "done"
+    return [task for task in tasks if task["done"] == is_done]
 
 
 def format_task(task: dict) -> str:
     """Строка для печати вида "[x] 1 (high)   Заголовок"."""
-    raise NotImplementedError
+    is_done_symbol = "x" if task["done"] else " "
+    return f"[{is_done_symbol}] {task['id']} ({task['priority']}){'':<6}{task['title']}"

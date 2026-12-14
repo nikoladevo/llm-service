@@ -28,6 +28,13 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         tasks = storage.load_tasks(DATA_FILE)
+        if args.command == "add":
+            task = logic.add_task(tasks, args.title, args.priority)
+            storage.save_tasks(DATA_FILE, tasks)
+            print(f"Добавлена задача {task['id']}: {task['title']}")
+        if args.command == "list":
+            for task in tasks:
+                print(logic.format_task(task))
         # дальше по args.command: add, list, done, delete
         # (изменения сохраняй через storage.save_tasks)
         ...
@@ -36,13 +43,3 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     # здесь же понятные сообщения для TaskNotFoundError и ValueError
     return 0
-
-
-parser = build_parser()
-args = parser.parse_args(["add", "Прочитать урок", "--priority", "high"])
-print(args.command, args.title, args.priority)
-print(parser.parse_args(["list"]))
-print(parser.parse_args(["done", "3"]).task_id)
-# -> add Прочитать урок high
-# -> Namespace(command='list', status='all')
-# -> 3
