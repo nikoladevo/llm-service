@@ -40,13 +40,11 @@ def main(argv: list[str] | None = None) -> int:
                 for task in filtered_tasks:
                     print(logic.format_task(task))
         if args.command == "done":
-            task = logic.find_task(tasks, task_id=args.task_id)
-            updated_task = logic.mark_done(tasks, task_id=task["id"])
+            updated_task = logic.mark_done(tasks, task_id=args.task_id)
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Задача {updated_task['id']} выполнена")
         if args.command == "delete":
-            task = logic.find_task(tasks, task_id=args.task_id)
-            deleted_task = logic.delete_task(tasks, task_id=task["id"])
+            deleted_task = logic.delete_task(tasks, task_id=args.task_id)
             storage.save_tasks(DATA_FILE, tasks)
             print(f"Задача {deleted_task['id']} удалена")
     except storage.StorageError as error:
@@ -59,5 +57,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     except ValueError as error:
         print(f"Ошибка: {error}")
+        return 1
 
     return 0

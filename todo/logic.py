@@ -25,11 +25,15 @@ def add_task(tasks: list[dict], title: str, priority: str = "normal") -> dict:
     title = title.strip()
     if not title:
         raise ValueError(f"Некорректный title: {title!r}")
-    if not priority in PRIORITIES:
+    if priority not in PRIORITIES:
         raise ValueError(f"Приоритет может иметь следующие значения: {PRIORITIES!r}")
 
-    id = next_id(tasks)
-    new_task = {"id": id, "title": title, "priority": priority, "done": False}
+    new_task = {
+        "id": next_id(tasks),
+        "title": title,
+        "priority": priority,
+        "done": False,
+    }
     tasks.append(new_task)
     return new_task
 
