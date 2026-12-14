@@ -55,3 +55,10 @@ uv run python -m todo -h
 uv run python -m todo -h add
 ```
 
+## Для разработчиков
+1) Программа хранит задачи в файле tasks.json в папке проекта todo
+2) Проверка качества после изменения кода
+```bash
+uv run ruff check todo
+uv run mypy todo
+```
