@@ -43,12 +43,16 @@ def find_task(tasks: list[dict], task_id: int) -> dict:
 
 def mark_done(tasks: list[dict], task_id: int) -> dict:
     """Отметить задачу выполненной и вернуть её."""
-    raise NotImplementedError
+    task = find_task(tasks, task_id)
+    task["done"] = True
+    return task
 
 
 def delete_task(tasks: list[dict], task_id: int) -> dict:
     """Удалить задачу из списка и вернуть удалённую."""
-    raise NotImplementedError
+    task = find_task(tasks, task_id)
+    tasks.remove(task)
+    return task
 
 
 def filter_tasks(tasks: list[dict], status: str = "all") -> list[dict]:

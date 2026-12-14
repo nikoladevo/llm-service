@@ -35,11 +35,21 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "list":
             for task in tasks:
                 print(logic.format_task(task))
-        # дальше по args.command: add, list, done, delete
-        # (изменения сохраняй через storage.save_tasks)
-        ...
+        if args.command == "done":
+            task = logic.find_task(tasks, task_id=args.task_id)
+            updated_task = logic.mark_done(tasks, task_id=task["id"])
+            storage.save_tasks(DATA_FILE, tasks)
+            print(f"Задача {updated_task['id']} выполнена")
+        if args.command == "delete":
+            task = logic.find_task(tasks, task_id=args.task_id)
+            deleted_task = logic.delete_task(tasks, task_id=task["id"])
+            storage.save_tasks(DATA_FILE, tasks)
+            print(f"Задача {deleted_task['id']} удалена")
     except storage.StorageError as error:
         print(f"Ошибка: {error}")
+        return 1
+    except logic.TaskNotFoundError:
+        print(f"нет задачи {args.task_id}")
         return 1
     # здесь же понятные сообщения для TaskNotFoundError и ValueError
     return 0
