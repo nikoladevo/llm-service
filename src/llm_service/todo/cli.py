@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from todo import logic, storage
+from llm_service.todo import logic, storage
 
 DATA_FILE = Path(__file__).parent / "tasks.json"
 
