@@ -69,8 +69,8 @@ print(c1(), c1())
 print(c2(), c2())
 print(c3(), c3())
 
-import time
 import functools
+import time
 
 
 def timer(func):
@@ -197,3 +197,84 @@ a, b = BadChunk(), BadChunk()
 a.tags.append(1)
 b.tags.append(2)
 print(a.tags, b.tags)
+
+
+class Temperature:
+    def __init__(self, value):
+        self._value = value
+
+    @property
+    def value(self):
+        return self._value
+
+    @value.setter
+    def value(self, v):
+        if not 0 <= v <= 2:
+            raise ValueError("temperature must be in [0, 2]")
+        self._value = v
+
+
+t = Temperature(0.5)
+
+
+@dataclass(frozen=True)
+class Chunk:
+    text: str
+    source: str
+    position: int = 0
+    tags: list[str] = field(default_factory=list)
+
+    @property
+    def word_count(self) -> int:
+        return len(self.text.strip().split())
+
+    def add_tag(self, tag):
+        if not tag:
+            return
+
+        self.tags.append(tag)
+
+
+c = Chunk("  asdasd asdasd asdad  ", "asdasdasd")
+print(c.word_count)
+c.add_tag("tag")
+print(c.tags)
+
+
+class Timer:
+    def __enter__(self):
+        self.start = time.perf_counter()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.elapsed = time.perf_counter() - self.start
+        print("exit, exception:", exc_type.__name__ if exc_type else None)
+        return False
+
+
+with Timer() as timer:
+    time.sleep(0.01)
+print(timer.elapsed > 0.009)
+print(timer)
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def collect_errors(errors, exceptions=(ValueError,)):
+    try:
+        yield
+    except exceptions as exc:
+        errors.append(f"{type(exc).__name__}: {exc}")
+
+
+def mask_secret(value, visible: int = 3) -> str:
+    if not value:
+        return "<not set>"
+    breakpoint()
+    if len(value) <= visible * 2:
+        return "***"
+    return value[:visible] + "***"
+
+
+print(mask_secret("sk-abcdef123456"))
