@@ -1,8 +1,32 @@
 """Чистая логика трекера: никаких print, input и работы с файлами."""
 
+import json
+
+from dataclasses import dataclass
+
+
 PRIORITIES = ("low", "normal", "high")
 PRIORITY_ORDER = {"high": 0, "normal": 1, "low": 2}
 TASK_STATUSES = ("all", "open", "done")
+
+
+@dataclass
+class Task:
+    id: int
+    title: str
+    done: bool = False
+    priority: int = 2
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "done": self.done,
+            "priority": self.priority,
+        }
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict())
 
 
 class TaskNotFoundError(Exception):
@@ -28,13 +52,12 @@ def add_task(tasks: list[dict], title: str, priority: str = "normal") -> dict:
     if priority not in PRIORITIES:
         raise ValueError(f"Приоритет может иметь следующие значения: {PRIORITIES!r}")
 
-    new_task = {
-        "id": next_id(tasks),
-        "title": title,
-        "priority": priority,
-        "done": False,
-    }
-    tasks.append(new_task)
+    new_task = Task(
+        id=next_id(tasks),
+        title=title,
+        priority=priority,
+    )
+    tasks.append(new_task.to_dict())
     return new_task
 
 
