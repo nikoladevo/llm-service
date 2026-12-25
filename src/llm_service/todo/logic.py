@@ -1,5 +1,7 @@
 """Чистая логика трекера: никаких print, input и работы с файлами."""
 
+from collections.abc import Iterator
+
 from llm_service.todo import config, models, utils
 
 PRIORITIES = ("low", "normal", "high")
@@ -15,7 +17,7 @@ def next_id(tasks: list[models.Task]) -> int:
     """Следующий номер: максимальный id + 1, для пустого списка 1."""
     if not tasks:
         return 1
-    return max([task.id for task in tasks]) + 1
+    return max(task.id for task in tasks) + 1
 
 
 @utils.timer(enabled=config.DEBUG)
@@ -65,7 +67,9 @@ def delete_task(tasks: list[models.Task], task_id: int) -> models.Task:
 
 
 @utils.timer(enabled=config.DEBUG)
-def filter_tasks(tasks: list[models.Task], status: str = "all") -> list[models.Task]:
+def filter_tasks(
+    tasks: list[models.Task], status: str = "all"
+) -> Iterator[models.Task]:
     """Вернуть задачи со статусом "all", "open" или "done".
 
     Порядок: сначала приоритет high, потом normal, потом low; внутри
@@ -77,9 +81,11 @@ def filter_tasks(tasks: list[models.Task], status: str = "all") -> list[models.T
         tasks, key=lambda item: (PRIORITY_ORDER[item.priority], item.id)
     )
     if status == "all":
-        return ordered_tasks
+        yield from ordered_tasks
+        return
+
     is_done = status == "done"
-    return [task for task in ordered_tasks if task.done == is_done]
+    yield from (task for task in ordered_tasks if task.done == is_done)
 
 
 def format_task(task: models.Task) -> str:

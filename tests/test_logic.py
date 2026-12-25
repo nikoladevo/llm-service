@@ -98,7 +98,7 @@ def test_filter_tasks_all():
         models.Task(id=2, title="Task 2", priority="normal", done=True),
         models.Task(id=3, title="Task 3", priority="low", done=False),
     ]
-    filtered_tasks = logic.filter_tasks(tasks, status="all")
+    filtered_tasks = list(logic.filter_tasks(tasks, status="all"))
     assert len(filtered_tasks) == 3
     assert filtered_tasks[0].priority == "high"
     assert filtered_tasks[1].priority == "normal"
@@ -111,7 +111,7 @@ def test_filter_tasks_open():
         models.Task(id=2, title="Task 2", priority="normal", done=True),
         models.Task(id=3, title="Task 3", priority="low", done=False),
     ]
-    filtered_tasks = logic.filter_tasks(tasks, status="open")
+    filtered_tasks = list(logic.filter_tasks(tasks, status="open"))
     assert len(filtered_tasks) == 2
     assert all(not task.done for task in filtered_tasks)
 
@@ -122,7 +122,7 @@ def test_filter_tasks_done():
         models.Task(id=2, title="Task 2", priority="normal", done=True),
         models.Task(id=3, title="Task 3", priority="low", done=False),
     ]
-    filtered_tasks = logic.filter_tasks(tasks, status="done")
+    filtered_tasks = list(logic.filter_tasks(tasks, status="done"))
     assert len(filtered_tasks) == 1
     assert all(task.done for task in filtered_tasks)
 
@@ -134,7 +134,7 @@ def test_filter_tasks_order():
         models.Task(id=3, title="Task 3", priority="low", done=False),
         models.Task(id=4, title="Task 4", priority="high", done=False),
     ]
-    filtered_tasks = logic.filter_tasks(tasks, status="all")
+    filtered_tasks = list(logic.filter_tasks(tasks, status="all"))
     assert filtered_tasks[0].priority == "high"
     assert filtered_tasks[1].priority == "high"
     assert filtered_tasks[2].priority == "normal"
@@ -143,7 +143,7 @@ def test_filter_tasks_order():
 
 def test_filter_tasks_empty():
     tasks = []
-    filtered_tasks = logic.filter_tasks(tasks, status="all")
+    filtered_tasks = list(logic.filter_tasks(tasks, status="all"))
     assert len(filtered_tasks) == 0
 
 
@@ -153,7 +153,7 @@ def test_filter_tasks_invalid_status():
         models.Task(id=2, title="Task 2", priority="high", done=False),
     ]
     with pytest.raises(ValueError, match="Некорректный статус в фильтре: 'invalid'"):
-        logic.filter_tasks(tasks, status="invalid")
+        list(logic.filter_tasks(tasks, status="invalid"))
 
 
 def test_filter_tasks_original_list_not_modified():
@@ -162,7 +162,7 @@ def test_filter_tasks_original_list_not_modified():
         models.Task(id=2, title="Task 2", priority="high", done=False),
     ]
     original_tasks_copy = tasks.copy()
-    logic.filter_tasks(tasks, status="all")
+    list(logic.filter_tasks(tasks, status="all"))
     assert tasks == original_tasks_copy
 
 
