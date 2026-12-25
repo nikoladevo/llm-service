@@ -18,7 +18,9 @@ def next_id(tasks: list[models.Task]) -> int:
     return max([task.id for task in tasks]) + 1
 
 
-def add_task(tasks: list[models.Task], title: str, priority: str = "normal") -> dict:
+def add_task(
+    tasks: list[models.Task], title: str, priority: str = "normal"
+) -> models.Task:
     """Добавить задачу в список и вернуть её.
 
     Пустой заголовок (после очистки пробелов) или неизвестный priority это
@@ -39,7 +41,7 @@ def add_task(tasks: list[models.Task], title: str, priority: str = "normal") -> 
     return new_task
 
 
-def find_task(tasks: list[models.Task], task_id: int) -> dict:
+def find_task(tasks: list[models.Task], task_id: int) -> models.Task:
     """Вернуть задачу по номеру или бросить TaskNotFoundError."""
     for task in tasks:
         if task.id == task_id:
@@ -47,21 +49,21 @@ def find_task(tasks: list[models.Task], task_id: int) -> dict:
     raise TaskNotFoundError(f"нет задачи {task_id}")
 
 
-def mark_done(tasks: list[models.Task], task_id: int) -> dict:
+def mark_done(tasks: list[models.Task], task_id: int) -> models.Task:
     """Отметить задачу выполненной и вернуть её."""
     task = find_task(tasks, task_id)
     task.done = True
     return task
 
 
-def delete_task(tasks: list[models.Task], task_id: int) -> dict:
+def delete_task(tasks: list[models.Task], task_id: int) -> models.Task:
     """Удалить задачу из списка и вернуть удалённую."""
     task = find_task(tasks, task_id)
     tasks.remove(task)
     return task
 
 
-def filter_tasks(tasks: list[models.Task], status: str = "all") -> list[dict]:
+def filter_tasks(tasks: list[models.Task], status: str = "all") -> list[models.Task]:
     """Вернуть задачи со статусом "all", "open" или "done".
 
     Порядок: сначала приоритет high, потом normal, потом low; внутри

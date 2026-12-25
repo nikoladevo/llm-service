@@ -3,18 +3,20 @@ from dataclasses import dataclass
 
 @dataclass
 class Task:
+    PRIORITY_DEFAULT = "normal"
+
     id: int
     title: str
     done: bool = False
-    priority: int = 2
+    priority: str = PRIORITY_DEFAULT
 
     @staticmethod
-    def from_dict(data: dict) -> str:
+    def from_dict(data: dict) -> "Task":
         return Task(
-            id=data.get("id"),
-            title=data.get("title"),
-            priority=data.get("priority"),
-            done=data.get("done"),
+            id=int(data.get("id", 1)),
+            title=str(data.get("title")),
+            priority=str(data.get("priority", Task.PRIORITY_DEFAULT)),
+            done=bool(data.get("done")),
         )
 
     def to_dict(self) -> dict:
