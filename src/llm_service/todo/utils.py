@@ -1,23 +1,39 @@
 import time
+from collections.abc import Callable
 from functools import wraps
+from typing import Any
 
 
-def timer(enabled=False):
+def timer(func: Callable[..., Any]) -> Callable[..., Any]:
     """Декоратор для измерения времени выполнения функции."""
 
-    def decorator(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        start_time = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed_time = time.perf_counter() - start_time
+        print(f"Время выполнения функции {func.__name__}: {elapsed_time:.6f} секунд")
+        return result
+
+    return wrapper
+
+
+def retry(
+    times: int = 5, delay: int = 1, exceptions=(Exception,)
+) -> Callable[..., Any]:
+    """Декоратор для повторной попытки вызова функции"""
+
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @wraps(func)
         def wrapper(*args, **kwargs):
-            if not enabled:
-                return func(*args, **kwargs)
-
-            start_time = time.perf_counter()
-            result = func(*args, **kwargs)
-            elapsed_time = time.perf_counter() - start_time
-            print(
-                f"Время выполнения функции {func.__name__}: {elapsed_time:.6f} секунд"
-            )
-            return result
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except exceptions as exc:
+                    print(f"attempt {attempt}/{times}..., error: {exc!r}")
+                    if attempt == times:
+                        raise
+                    time.sleep(delay)
 
         return wrapper
 
