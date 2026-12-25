@@ -25,8 +25,14 @@ class Task:
             "priority": self.priority,
         }
 
-    def to_json(self) -> str:
-        return json.dumps(self.to_dict())
+    def from_dict(self, data: dict) -> str:
+        task = Task(id=int(data["id"]), title=data["title"])
+        done, priority = data.get("done"), data.get("priority")
+        if done:
+            task.done = bool(done)
+        if priority:
+            task.priority = int(priority)
+        return task
 
 
 class TaskNotFoundError(Exception):
