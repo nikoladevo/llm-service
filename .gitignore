@@ -19,4 +19,4 @@ wheels/
 .ipynb_checkpoints/
 playground/*.txt
 playground/out/
-todo/tasks.json
+src/llm_service/todo/tasks.json
