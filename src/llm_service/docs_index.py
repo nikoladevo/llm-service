@@ -1,3 +1,5 @@
+"""Это учебный пример с багами для review. Ошибки сделаны намеренно"""
+
 import asyncio
 import sqlite3
 import time
