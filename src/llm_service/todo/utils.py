@@ -3,13 +3,14 @@
 import time
 from collections.abc import Callable
 from functools import wraps
+from typing import Any
 
 
-def timer(func: Callable) -> Callable:
+def timer(func: Callable[..., Any]) -> Callable[..., Any]:
     """Декоратор для измерения времени выполнения функции."""
 
     @wraps(func)
-    def wrapper(*args: tuple, **kwargs: dict) -> Callable:
+    def wrapper(*args: tuple, **kwargs: dict) -> Callable[..., Any]:
         start_time = time.perf_counter()
         result = func(*args, **kwargs)
         elapsed_time = time.perf_counter() - start_time
@@ -21,13 +22,14 @@ def timer(func: Callable) -> Callable:
 
 def retry(
     times: int = 5, delay: int = 1, exceptions: tuple[type[Exception]] = (Exception,)
-) -> Callable:
+) -> Callable[..., Any]:
     """Декоратор для повторной попытки вызова функции"""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @wraps(func)
         def wrapper(*args: tuple, **kwargs: dict):
-            for attempt in range(1, times + 1):
+            times_count = times if times or times <= 0 else 2
+            for attempt in range(1, times_count + 1):
                 try:
                     return func(*args, **kwargs)
                 except exceptions as exc:
