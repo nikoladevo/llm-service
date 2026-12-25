@@ -1,3 +1,5 @@
+"""Различные функции, используемые в проекте"""
+
 import time
 from collections.abc import Callable
 from functools import wraps

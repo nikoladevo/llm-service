@@ -1,3 +1,5 @@
+"""Модели проекта"""
+
 from dataclasses import dataclass
 
 
