@@ -22,7 +22,7 @@ def test_next_id_empty_list():
         models.Task(id=1, title="Test task", priority="high"),
     ],
 )
-def test_add_task(expected_task: models.Task) -> None:
+def test_add_task(expected_task):
     tasks = []
     task = logic.add_task(
         tasks, title=expected_task.title, priority=expected_task.priority

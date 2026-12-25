@@ -2,8 +2,7 @@ import json
 
 import pytest
 
-from llm_service.todo import storage, models
-
+from llm_service.todo import models, storage
 
 TEST_TASK_DATA = {
     "id": 1,
