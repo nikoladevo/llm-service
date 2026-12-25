@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from llm_service.todo import logic
+from llm_service.todo import models
 
 
 class StorageError(Exception):
@@ -14,7 +14,7 @@ class TaskStorage:
     def __init__(self, path: Path):
         self._path = path
 
-    def load(self) -> list[logic.Task]:
+    def load(self) -> list[models.Task]:
         """Прочитать задачи.
 
         Нет файла или файл пустой: пустой список. Битый JSON или не список:
@@ -36,10 +36,11 @@ class TaskStorage:
 
         if not isinstance(tasks, list):
             raise StorageError(error_message)
-        return [logic.from_dict(item) for item in tasks]
+        return [models.Task.from_dict(item) for item in tasks]
 
-    def save(self, tasks: list[logic.Task]) -> None:
+    def save(self, tasks: list[models.Task]) -> None:
         """Записать задачи в файл (UTF-8, кириллица читаемая, отступ 2)."""
         with open(self._path, "w", encoding="utf-8") as file:
-            tasks_dict = [logic.to_dict(task) for task in tasks]
-            json.dump(tasks_dict, file, ensure_ascii=False, indent=2)
+            json.dump(
+                [task.to_dict() for task in tasks], file, ensure_ascii=False, indent=2
+            )

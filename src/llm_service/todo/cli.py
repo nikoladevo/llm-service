@@ -1,10 +1,9 @@
 import argparse
-import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-from llm_service.todo import logic, storage, config
+from llm_service.todo import config, logic, storage
 
 load_dotenv()
 
@@ -35,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "add":
             task = logic.add_task(tasks, args.title, args.priority)
             task_storage.save(tasks)
-            print(f"Добавлена задача {task['id']}: {task['title']}")
+            print(f"Добавлена задача {task.id}: {task.title}")
         elif args.command == "list":
             if not tasks:
                 print("Задач нет")
@@ -46,11 +45,11 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "done":
             updated_task = logic.mark_done(tasks, task_id=args.task_id)
             task_storage.save(tasks)
-            print(f"Задача {updated_task['id']} выполнена")
+            print(f"Задача {updated_task.id} выполнена")
         elif args.command == "delete":
             deleted_task = logic.delete_task(tasks, task_id=args.task_id)
             task_storage.save(tasks)
-            print(f"Задача {deleted_task['id']} удалена")
+            print(f"Задача {deleted_task.id} удалена")
     except (storage.StorageError, logic.TaskNotFoundError, ValueError) as error:
         print(error)
         return 1
