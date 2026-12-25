@@ -20,7 +20,7 @@ def next_id(tasks: list[models.Task]) -> int:
     return max(task.id for task in tasks) + 1
 
 
-@utils.retry(3)
+@utils.retry(times=3, delay=1, exceptions=(ValueError,))
 def add_task(
     tasks: list[models.Task], title: str, priority: str = "normal"
 ) -> models.Task:

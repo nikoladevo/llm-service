@@ -19,7 +19,7 @@ def timer(func: Callable[..., Any]) -> Callable[..., Any]:
 
 
 def retry(
-    times: int = 5, delay: int = 1, exceptions=(Exception,)
+    times: int = 5, delay: int = 1, exceptions: tuple[type[Exception]] = (Exception,)
 ) -> Callable[..., Any]:
     """Декоратор для повторной попытки вызова функции"""
 
