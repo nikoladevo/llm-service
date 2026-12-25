@@ -80,12 +80,18 @@ def filter_tasks(
     ordered_tasks = sorted(
         tasks, key=lambda item: (PRIORITY_ORDER[item.priority], item.id)
     )
-    if status == "all":
-        yield from ordered_tasks
-        return
+    return task_filter_generator(ordered_tasks, status)
 
+
+def task_filter_generator(
+    tasks: list[models.Task], status: str = "all"
+) -> Iterator[models.Task]:
+    """Генератор для фильтрации задач по статусу."""
+    if status == "all":
+        yield from tasks
+        return
     is_done = status == "done"
-    yield from (task for task in ordered_tasks if task.done == is_done)
+    yield from (task for task in tasks if task.done == is_done)
 
 
 def format_task(task: models.Task) -> str:

@@ -153,7 +153,7 @@ def test_filter_tasks_invalid_status():
         models.Task(id=2, title="Task 2", priority="high", done=False),
     ]
     with pytest.raises(ValueError, match="Некорректный статус в фильтре: 'invalid'"):
-        list(logic.filter_tasks(tasks, status="invalid"))
+        logic.filter_tasks(tasks, status="invalid")
 
 
 def test_filter_tasks_original_list_not_modified():
