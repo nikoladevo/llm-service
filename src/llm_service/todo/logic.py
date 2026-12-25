@@ -1,6 +1,6 @@
 """Чистая логика трекера: никаких print, input и работы с файлами."""
 
-from llm_service.todo import models
+from llm_service.todo import config, models, utils
 
 PRIORITIES = ("low", "normal", "high")
 PRIORITY_ORDER = {"high": 0, "normal": 1, "low": 2}
@@ -18,6 +18,7 @@ def next_id(tasks: list[models.Task]) -> int:
     return max([task.id for task in tasks]) + 1
 
 
+@utils.timer(enabled=config.DEBUG)
 def add_task(
     tasks: list[models.Task], title: str, priority: str = "normal"
 ) -> models.Task:
@@ -63,6 +64,7 @@ def delete_task(tasks: list[models.Task], task_id: int) -> models.Task:
     return task
 
 
+@utils.timer(enabled=config.DEBUG)
 def filter_tasks(tasks: list[models.Task], status: str = "all") -> list[models.Task]:
     """Вернуть задачи со статусом "all", "open" или "done".
 
