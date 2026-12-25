@@ -1,9 +1,12 @@
 import argparse
+import os
 from pathlib import Path
 
-from llm_service.todo import logic, storage
+from dotenv import load_dotenv
 
-DATA_FILE = Path(__file__).parent / "tasks.json"
+from llm_service.todo import logic, storage, config
+
+load_dotenv()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -27,10 +30,11 @@ def main(argv: list[str] | None = None) -> int:
     """Выполнить команду. Возвращает код выхода: 0 успех, 1 ошибка."""
     args = build_parser().parse_args(argv)
     try:
-        tasks = storage.load_tasks(DATA_FILE)
+        task_storage = storage.TaskStorage(path=config.DATA_FILE)
+        tasks = task_storage.load()
         if args.command == "add":
             task = logic.add_task(tasks, args.title, args.priority)
-            storage.save_tasks(DATA_FILE, tasks)
+            task_storage.save(tasks)
             print(f"Добавлена задача {task['id']}: {task['title']}")
         elif args.command == "list":
             if not tasks:
@@ -41,11 +45,11 @@ def main(argv: list[str] | None = None) -> int:
                     print(logic.format_task(task))
         elif args.command == "done":
             updated_task = logic.mark_done(tasks, task_id=args.task_id)
-            storage.save_tasks(DATA_FILE, tasks)
+            task_storage.save(tasks)
             print(f"Задача {updated_task['id']} выполнена")
         elif args.command == "delete":
             deleted_task = logic.delete_task(tasks, task_id=args.task_id)
-            storage.save_tasks(DATA_FILE, tasks)
+            task_storage.save(tasks)
             print(f"Задача {deleted_task['id']} удалена")
     except (storage.StorageError, logic.TaskNotFoundError, ValueError) as error:
         print(error)
