@@ -116,6 +116,19 @@ def test_filter_tasks_open():
     assert all(not task.done for task in filtered_tasks)
 
 
+def test_task_filter_generator():
+    tasks = [
+        models.Task(id=1, title="Task 1", priority="high", done=False),
+        models.Task(id=2, title="Task 2", priority="normal", done=True),
+        models.Task(id=3, title="Task 3", priority="low", done=False),
+    ]
+    assert list(logic.task_filter_generator(tasks)) == tasks
+
+
+def test_task_filter_generator_with_empty_tasks():
+    assert list(logic.task_filter_generator([])) == []
+
+
 def test_filter_tasks_done():
     tasks = [
         models.Task(id=1, title="Task 1", priority="high", done=False),
