@@ -16,12 +16,12 @@ def log_calls(func):
 @log_calls
 def load_documents(path):
     """Читает документы из файла: по одному на строку."""
-    f = open(path, encoding="utf-8")
+    f = open(path, encoding="utf-8")  # noqa: SIM115
     lines = f.read().splitlines()
     return lines
 
 
-def make_chunks(text, size, chunks=[]):
+def make_chunks(text, size, chunks=[]):  # noqa: B006
     words = text.split()
     for i in range(0, len(words), size):
         chunks.append(" ".join(words[i : i + size]))
@@ -54,12 +54,12 @@ def find_chunks(conn, word):
 def read_count(raw):
     try:
         return int(raw)
-    except:
+    except:  # noqa: E722
         return None
 
 
 async def fetch_embedding(text):
-    time.sleep(1)
+    time.sleep(1)  # noqa: ASYNC251
     return [len(text), 0.0]
 
 

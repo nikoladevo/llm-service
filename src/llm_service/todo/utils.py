@@ -26,7 +26,7 @@ def retry(
 
     def decorator(func: Callable) -> Callable:
         @wraps(func)
-        def wrapper(*args: tuple, **kwargs: dict) -> Callable:
+        def wrapper(*args: tuple, **kwargs: dict):
             for attempt in range(1, times + 1):
                 try:
                     return func(*args, **kwargs)
