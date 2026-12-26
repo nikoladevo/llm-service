@@ -28,13 +28,13 @@ def retry(
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @wraps(func)
         def wrapper(*args: tuple, **kwargs: dict):
-            times_count = times if times or times <= 0 else 2
+            times_count = times if times and times > 0 else 1
             for attempt in range(1, times_count + 1):
                 try:
                     return func(*args, **kwargs)
                 except exceptions as exc:
-                    print(f"attempt {attempt}/{times}..., error: {exc!r}")
-                    if attempt == times:
+                    print(f"attempt {attempt}/{times_count}..., error: {exc!r}")
+                    if attempt == times_count:
                         raise
                     time.sleep(delay)
 
